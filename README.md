@@ -1,7 +1,5 @@
 # 📡 BLE Density Gauge — Flipper Zero App
 
-# BLE Density Gauge 📶
-
 A passive Bluetooth Low Energy (BLE) density scanner for the **Flipper Zero**.
 
 > [!WARNING]
@@ -49,9 +47,6 @@ The app's scanning engine is designed to hop across the three BLE advertising ch
 | PACKED | 40+     | Concert, train station, demo |
 
 ## 📦 Installation
-
-### From Flipper App Catalog / FlipC
-Search for **"BLE Density"** in the app catalog and install directly.
 
 ### Manual Installation
 1. Download the latest `.fap` from [Releases](https://github.com/frnkptrln/ble-density-gauge/releases) (or find it in your local `dist/` folder if you built it yourself)
