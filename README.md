@@ -2,8 +2,6 @@
 
 # BLE Density Gauge 📶
 
-![Density Gauge Model](images/density_icon_10px.png)
-
 A passive Bluetooth Low Energy (BLE) density scanner for the **Flipper Zero**.
 
 > [!WARNING]
