@@ -1,0 +1,10 @@
+# ufbt SDK and build artifacts
+.ufbt/
+dist/
+.vscode/
+
+# Python virtual environment  
+.venv/
+
+# macOS
+.DS_Store

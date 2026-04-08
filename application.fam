@@ -1,0 +1,15 @@
+App(
+    appid="ble_density_gauge",
+    name="BLE Density",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ble_density_gauge_app",
+    requires=["gui"],
+    stack_size=2 * 1024,
+    fap_icon="images/ble_density_10px.png",
+    fap_category="Tools",
+    fap_icon_assets="images",
+    fap_author="frnkptrln",
+    fap_version="1.0",
+    fap_description="Passive BLE density gauge — estimate crowd density by monitoring BLE advertisement traffic. A sociological radar in your pocket.",
+    fap_weburl="https://github.com/frnkptrln/ble-density-gauge",
+)
