@@ -1,109 +1,61 @@
-# 📡 BLE Density Gauge — Flipper Zero App
+# BLE Density Gauge
 
-A passive Bluetooth Low Energy (BLE) density scanner for the **Flipper Zero**.
+> **Status: archived technical prototype.** The gauge UI is implemented, but
+> an external Flipper Zero application (`.fap`) cannot access the low-level BLE
+> observation APIs required to supply real measurements. The repository is
+> preserved as an interface and feasibility study; it is not a working BLE
+> density scanner.
 
-> [!WARNING]
-> **🚧 UI PROTOTYPE & FIRMWARE LIMITATIONS**  
-> Neither the official Flipper Zero firmware nor current custom firmwares (like Unleashed or Xtreme) allow external SD card apps (`.fap`) direct access to low-level BLE radio commands (e.g., `hci_send_req` for passive scanning).
-> 
-> **Therefore, this app currently serves as a technical UI prototype.** The custom "System Mass Index" tachometer interface works flawlessly and proves the design concept, but the operating system currently refuses to provide the raw radio sensor data to the app sandbox, keeping the display reading at 0.
+BLE Density Gauge explored a privacy-preserving ambient signal: showing nearby
+Bluetooth Low Energy activity as an aggregate **System Mass Index**, without
+listing devices, storing addresses, or tracking individuals.
 
-## 🛠️ For Developers: Real Scanning via System Build
-Because external `.fap` apps cannot send the necessary HCI commands to the radio, there is only one way to make the true scanner fully operational: **build it directly into the firmware as a core system app**.
+## What exists
 
-By placing this source code into the `applications/user/` directory of a Custom Firmware source tree (e.g., Unleashed) and compiling the firmware from scratch, the API sandbox restrictions are bypassed. The scanner logic in `density_scanner.c` can then be rewritten to use the genuine BLE observation APIs (`aci_gap_start_observation_proc()`) to achieve true passive background scanning.
+- a monochrome tachometer-style interface for the Flipper Zero;
+- rolling density state and presentation logic;
+- an early scanner abstraction;
+- source and manifest files that can still be built as a UI prototype.
 
-## 🎯 What It Does
+## Why it is archived
 
-BLE Density Gauge passively monitors Bluetooth Low Energy (BLE) advertisement traffic to estimate the density of nearby electronic devices — phones, smartwatches, earbuds, laptops, and anything else broadcasting BLE signals.
+The official Flipper Zero firmware does not expose the required low-level BLE
+observation commands to external SD-card applications. As a result, the current
+`.fap` cannot receive genuine advertisement events and the gauge remains at
+zero. Additional application-level code cannot solve that boundary.
 
-No device lists. No MAC addresses. No tracking. Just a beautiful analog tachometer showing the **System Mass Index** of your environment.
+The earlier README described the intended scanner behavior in more detail than
+the implementation could actually provide. This status replaces that claim
+with the narrower, verified one: the repository demonstrates the interaction
+concept and UI, not live radio measurement.
 
-The app's scanning engine is designed to hop across the three BLE advertising channels (37, 38, 39), sampling radio signal strength (RSSI) to detect nearby device activity. The more devices broadcasting, the higher the gauge climbs.
+## What a real revival would require
 
-```text
-┌──────────────────────────────────┐
-│ BLE DENSITY               MEDIUM │
-│ ──────────────────────────────── │
-│            ╭─────────╮           │
-│           /   . : .   \          │
-│          /  .   |   .  \         │
-│         /───────o───────\        │
-│                                  │
-│         0       50      100      │
-│                                  │
-│ EVT: 142    -67dBm           45s │
-│ ██████████████████░░░░░░░░░░░░░░ │
-└──────────────────────────────────┘
-```
+A functional implementation would need one of the following:
 
-### Density Levels
+1. a supported BLE observation API for external applications; or
+2. deliberate integration into a firmware build with access to the internal
+   BLE stack, accompanied by hardware validation and a clear privacy review.
 
-| Level  | Devices | Typical Environment |
-|--------|---------|---------------------|
-| EMPTY  | 0–5     | Empty room, outdoors |
-| LOW    | 5–15    | Small office, café |
-| MEDIUM | 15–40   | Crowded bar, lecture hall |
-| PACKED | 40+     | Concert, train station, demo |
+Until one of those conditions changes, the project remains read-only in spirit
+and should not be presented as an installable scanner.
 
-## 📦 Installation
+## Build the UI prototype
 
-### Manual Installation
-1. Download the latest `.fap` from [Releases](https://github.com/frnkptrln/ble-density-gauge/releases) (or find it in your local `dist/` folder if you built it yourself)
-2. Copy it to your Flipper's SD card: `SD Card/apps/Tools/ble_density_gauge.fap`
-3. On your Flipper: **Apps → Tools → BLE Density**
-
-## 🔨 Building from Source
-
-### Prerequisites
-- Python 3.8+
-- [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) (Universal Flipper Build Tool)
-
-### Build
 ```bash
-pip install ufbt
-cd ble-density-gauge
+python3 -m pip install --upgrade ufbt
 ufbt
 ```
 
-The compiled `.fap` will be in the `dist/` directory.
+The resulting `.fap`, if the current SDK accepts the sources, demonstrates the
+interface only. It does not perform BLE scanning.
 
-### Deploy directly to Flipper
-```bash
-ufbt launch
-```
+## Privacy boundary
 
-## 🔬 How It Works
+The intended design uses aggregate advertisement activity only. It must not
+store MAC addresses, expose device lists, infer identities, or claim an exact
+device count.
 
-### Scanning Engine
-The app uses the Flipper's radio hardware to cycle through BLE advertising channels:
+## License
 
-1. **Channel Hopping**: Rapidly switches between channels 37, 38, and 39 (the three BLE advertising channels)
-2. **RSSI Sampling**: Takes multiple signal strength readings per channel, filtering out background noise below -90 dBm
-3. **Rolling Window**: Maintains a 60-second sliding window of detected events
-4. **Density Scoring**: Applies logarithmic scaling to map raw event counts to a 0–100 gauge scale
-
-### Privacy
-- **No MAC addresses collected** — only aggregate signal strength
-- **No data stored** — everything stays in RAM
-- **Completely passive** — the Flipper only listens, never transmits during scanning
-- **Offline** — no network connectivity required
-
-## ⚠️ Notes
-
-- While the app is scanning, the Flipper's normal BLE connectivity (companion app) is temporarily unavailable
-- BLE is fully restored when you exit the app
-- The density readings are **estimates** based on radio traffic, not exact device counts
-- Signal reflections and environmental factors can affect readings
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE)
-
-## 🤝 Contributing
-
-Pull requests welcome! Areas for improvement:
-- Calibration profiles for different environments
-- Historical density graph over time
-- Sound/vibration alerts at configurable thresholds
-- Data export to SD card
+MIT License — see [LICENSE](LICENSE).
