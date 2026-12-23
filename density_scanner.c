@@ -35,7 +35,7 @@ struct DensityScanner {
 
     /* Computed values */
     uint32_t density;          /* 0–100+ scaled density */
-    float peak_rssi;           /* Strongest signal in latest cycle */
+    float peak_rssi;           /* Strongest signal since scan start */
     uint32_t event_count;      /* Total events in window */
 };
 
@@ -79,7 +79,7 @@ static uint32_t scanner_sample_channel(DensityScanner* scanner, uint8_t channel,
 
 /**
  * Compute density from the rolling window.
- * Uses logarithmic scaling: density = min(100, 20 * ln(1 + total_events))
+ * Uses a piecewise-linear, log-like mapping of the event rate, capped at 100.
  */
 static uint32_t scanner_compute_density(DensityScanner* scanner) {
     /* Count total events across all bins */
@@ -113,7 +113,6 @@ static uint32_t scanner_compute_density(DensityScanner* scanner) {
     float rate = (float)total / (float)(active_bins > 0 ? active_bins : 1);
 
     /* Logarithmic mapping: feels natural on the gauge */
-    /* ln(1 + rate * coverage * 5) * 25 gives nice spread */
     float raw = rate * coverage * 5.0f;
 
     /* Simple log approximation without math.h:
