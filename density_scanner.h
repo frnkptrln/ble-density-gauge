@@ -34,7 +34,7 @@ void density_scanner_stop(DensityScanner* scanner);
 /** Get current density estimate (0–100+) */
 uint32_t density_scanner_get_density(DensityScanner* scanner);
 
-/** Get peak RSSI from latest scan cycle (dBm) */
+/** Get peak RSSI since the scan started (dBm) */
 float density_scanner_get_peak_rssi(DensityScanner* scanner);
 
 /** Get total events in current window */
