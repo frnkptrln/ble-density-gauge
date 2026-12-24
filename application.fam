@@ -8,6 +8,6 @@ App(
     fap_category="Tools",
     fap_author="frnkptrln",
     fap_version="1.0",
-    fap_description="Passive BLE density gauge — estimate crowd density by monitoring BLE advertisement traffic. A sociological radar in your pocket.",
+    fap_description="UI prototype of a BLE density gauge. Does not receive or count BLE advertisements.",
     fap_weburl="https://github.com/frnkptrln/ble-density-gauge",
 )
