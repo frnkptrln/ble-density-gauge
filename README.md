@@ -19,20 +19,21 @@ listing devices, storing addresses, or tracking individuals.
 
 ## Why it is archived
 
-Two separate limits apply. Both were read from the source of official firmware
-1.5.1 (API 88.2), not measured on a device.
+The two points below were read from the source of official firmware 1.5.1
+(API 88.2), not measured on a device.
 
 - **Advertisements are out of reach.** The firmware does not export the BLE
   observation commands to external applications: `hci_send_req` is marked as
   not available, and `aci_gap_start_observation_proc` is not in the API table.
   Within the supported API, a `.fap` cannot receive or count advertisements.
-- **Raw signal strength depends on the radio stack.** What this code actually
+- **The signal-strength calls are not shown to work.** What this code actually
   calls, `furi_hal_bt_start_rx` and `furi_hal_bt_get_rssi`, is exported. But the
-  firmware reports radio testing as supported only with the full BLE stack, and
-  it ships the light one by default. A failed RSSI read returns 0, which the
-  scanner discards, so the gauge would stay at zero.
+  firmware itself never calls the first one. Its own receive tests start with a
+  different call, read RSSI with the second, and run only with the full BLE
+  stack, while the light one ships by default. A failed RSSI read returns 0,
+  which the scanner discards, so the gauge would stay at zero.
 
-Installing the full stack would not turn this into a BLE scanner. The code
+Working RSSI calls would not turn this into a BLE scanner either. The code
 counts RSSI samples above -90 dBm on three frequencies, whatever transmits
 there. A steady -85 dBm from any source would already drive the gauge to 100.
 
